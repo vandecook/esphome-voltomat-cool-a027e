@@ -32,7 +32,7 @@ The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi h
 - ESP32-C3 Super Mini
 - 4-channel level shifter (BSS138), 5 V ↔ 3.3 V
 - 2 × 47 µF / 35 V electrolytic capacitors in parallel across 5 V and GND, close to the ESP32 (mind the polarity)
-- Recommended: 1 kΩ in series with each data line, between ESP32 and level shifter
+- Optional: 1 kΩ in series with each data line, between ESP32 and level shifter. Limits the current if RX and TX are swapped. Not fitted in the original build, which works without them.
 
 ## Wiring
 

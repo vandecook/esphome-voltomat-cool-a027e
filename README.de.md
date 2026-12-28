@@ -32,7 +32,7 @@ Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestüc
 - ESP32-C3 Super Mini
 - Pegelwandler mit 4 Kanälen (BSS138), 5 V ↔ 3,3 V
 - 2 × Elko 47 µF / 35 V parallel zwischen 5 V und GND, nah am ESP32 (Polung beachten)
-- Empfohlen: je 1 kΩ in Reihe in beiden Datenleitungen, zwischen ESP32 und Pegelwandler
+- Optional: je 1 kΩ in Reihe in beiden Datenleitungen, zwischen ESP32 und Pegelwandler. Begrenzt den Strom, falls RX und TX vertauscht sind. Im Originalaufbau nicht verbaut, er läuft auch ohne.
 
 ## Anschluss
 
