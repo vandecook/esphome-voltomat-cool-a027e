@@ -13,6 +13,11 @@ The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi h
 - [User manual (PDF, Bauhaus)](https://media.cdn.bauhaus/m/4366050/BH_DOC_4366050.pdf)
 - [Product page (Bauhaus Luxembourg, in German)](https://www.bauhaus.lu/mobile-klimageraete/voltomat-mobiles-klimageraet-7000-btu/p/33073664)
 
+## Configuration files
+
+- **English:** [`en/voltomat-cooling-mobile-01.yaml`](en/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](en/secrets.example.yaml)
+- **German:** [`de/voltomat-cooling-mobile-01.yaml`](de/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](de/secrets.example.yaml)
+
 ## ⚠️ Safety
 
 - **Flammable refrigerant:** the unit contains 80 g of R290 (propane). Never damage the refrigerant circuit, and solder only with the board removed from the unit.

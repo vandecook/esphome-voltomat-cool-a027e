@@ -13,6 +13,11 @@ Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestüc
 - [Bedienungsanleitung (PDF, Bauhaus)](https://media.cdn.bauhaus/m/4366050/BH_DOC_4366050.pdf)
 - [Produktseite (Bauhaus Luxemburg)](https://www.bauhaus.lu/mobile-klimageraete/voltomat-mobiles-klimageraet-7000-btu/p/33073664)
 
+## Konfigurationsdateien
+
+- **Deutsch:** [`de/voltomat-cooling-mobile-01.yaml`](de/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](de/secrets.example.yaml)
+- **Englisch:** [`en/voltomat-cooling-mobile-01.yaml`](en/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](en/secrets.example.yaml)
+
 ## ⚠️ Sicherheit
 
 - **Brennbares Kältemittel:** Das Gerät enthält 80 g R290 (Propan). Den Kältekreis nie beschädigen und nur an der ausgebauten Platine löten.
