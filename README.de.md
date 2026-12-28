@@ -90,7 +90,7 @@ Die Befehle `02` und `05` sowie die LED-Werte von `FF` wurden an diesem Gerät d
 - Swing und mittlere Lüfterstufe erscheinen in Home Assistant, das Gerät hat aber beides nicht.
 - Bei Fahrenheit sind die gemeldeten Temperaturen falsch. Das Gerät auf °C lassen.
 - Ein Befehl zum Ausschalten der WIFI-LED wurde nicht gefunden.
-- Nach einem Stromausfall gilt der letzte Zustand von Fernbedienung oder Bedienfeld. Einstellungen über den ESP32 merkt sich das Gerät offenbar nicht.
+- Nach einem Stromausfall kehrt das Gerät in den letzten Zustand zurück, auch bei Einstellungen über den ESP32. War es eingeschaltet, läuft es von selbst wieder an.
 - Scheitert das WLAN mit `Auth Expired`, `output_power: 8.5dB` beibehalten. Bei diesem ESP32-C3 Super Mini hat das die Verbindung ermöglicht.
 
 ## Danksagung

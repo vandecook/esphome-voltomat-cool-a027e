@@ -90,7 +90,7 @@ Commands `02`, `05` and the LED values of `FF` were found by testing on this uni
 - Swing and medium fan speed appear in Home Assistant, but this unit has neither.
 - In Fahrenheit mode the reported temperatures are wrong. Keep the unit on °C.
 - No command for switching the WIFI LED off was found.
-- After a power cut the unit returns to the last state set by remote or panel. Settings made through the ESP32 are apparently not remembered.
+- After a power cut the unit returns to its last state, including settings made through the ESP32. If it was running, it starts again on its own.
 - If Wi-Fi fails with `Auth Expired`, keep `output_power: 8.5dB`. It fixed the connection on this ESP32-C3 Super Mini.
 
 ## Credits
