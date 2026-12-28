@@ -6,6 +6,8 @@ Local ESPHome control for the **Voltomat Cool A027E-07C3** portable air conditio
 
 The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi header (`CN2`) and its firmware answers on it.
 
+![Control panel of the closed unit with the WIFI symbol lit](images/panel-wifi-led.jpg)
+
 ## Manufacturer documentation
 
 - [User manual (PDF, Bauhaus)](https://media.cdn.bauhaus/m/4366050/BH_DOC_4366050.pdf)
@@ -36,6 +38,10 @@ The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi h
 
 ## Wiring
 
+The Wi-Fi header `CN2` is at the edge of the display board, next to `CN1`:
+
+![Display board, front: CN1 at the top, CN2 with the soldered cable below](images/cn2-front.jpg)
+
 | Display board `CN2` | Level shifter | ESP32-C3 |
 |---|---|---|
 | 4: `+5V` | HV | 5V |
@@ -43,7 +49,23 @@ The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi h
 | 2: `M_RX` / 1: `M_TX` | HV1, HV2 ↔ LV1, LV2 | GPIO20 (TX), GPIO21 (RX) |
 | – | LV | 3V3 |
 
+![ESP32-C3 Super Mini with level shifter, before insulating](images/esp32-level-shifter.jpg)
+
 Check `+5V` and `GND` for continuity against `CN1` before connecting anything. If no status arrives, swap `rx_pin` and `tx_pin` in the YAML; no resoldering is needed.
+
+### More photos
+
+Display board connected to the ESP32, housing open:
+
+![Display board and ESP32 connected](images/overview.jpg)
+
+Back of the display board, the four free `CN2` pads are at the top right:
+
+![Back of the display board](images/display-board-back.jpg)
+
+Wiring diagram inside the unit. The Wi-Fi board is drawn with a dashed line, so it is optional:
+
+![Wiring diagram with optional WIFI PCB](images/wiring-diagram.jpg)
 
 ## Installation
 

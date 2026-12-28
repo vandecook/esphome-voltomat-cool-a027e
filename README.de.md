@@ -6,6 +6,8 @@ Lokale ESPHome-Steuerung für das mobile Klimagerät **Voltomat Cool A027E-07C3*
 
 Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestückten WLAN-Anschluss (`CN2`), und die Firmware antwortet dort.
 
+![Bedienfeld des geschlossenen Geräts mit leuchtendem WIFI-Symbol](images/panel-wifi-led.jpg)
+
 ## Herstellerunterlagen
 
 - [Bedienungsanleitung (PDF, Bauhaus)](https://media.cdn.bauhaus/m/4366050/BH_DOC_4366050.pdf)
@@ -36,6 +38,10 @@ Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestüc
 
 ## Anschluss
 
+Der WLAN-Anschluss `CN2` sitzt am Rand der Display-Platine, neben `CN1`:
+
+![Vorderseite der Display-Platine: oben CN1, darunter CN2 mit angelötetem Kabel](images/cn2-front.jpg)
+
 | Display-Platine `CN2` | Pegelwandler | ESP32-C3 |
 |---|---|---|
 | 4: `+5V` | HV | 5V |
@@ -43,7 +49,23 @@ Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestüc
 | 2: `M_RX` / 1: `M_TX` | HV1, HV2 ↔ LV1, LV2 | GPIO20 (TX), GPIO21 (RX) |
 | – | LV | 3V3 |
 
+![ESP32-C3 Super Mini mit Pegelwandler, noch ohne Isolierung](images/esp32-level-shifter.jpg)
+
 Vor dem Anschließen `+5V` und `GND` mit dem Durchgangsprüfer gegen `CN1` prüfen. Kommt kein Status an, `rx_pin` und `tx_pin` in der YAML tauschen; umlöten ist nicht nötig.
+
+### Weitere Fotos
+
+Display-Platine mit angeschlossenem ESP32, Gehäuse offen:
+
+![Display-Platine und ESP32 verbunden](images/overview.jpg)
+
+Rückseite der Display-Platine, die vier freien Lötflächen von `CN2` sind oben rechts:
+
+![Rückseite der Display-Platine](images/display-board-back.jpg)
+
+Schaltplan im Gerät. Die WLAN-Platine ist gestrichelt gezeichnet, also optional:
+
+![Schaltplan mit optionaler WIFI PCB](images/wiring-diagram.jpg)
 
 ## Installation
 
