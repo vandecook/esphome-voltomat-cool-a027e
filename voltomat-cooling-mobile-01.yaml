@@ -148,7 +148,7 @@ binary_sensor:
 sensor:
   - platform: wifi_signal
     name: "WLAN Signal"
-    update_interval: 300s
+    update_interval: 1h
     entity_category: diagnostic
   - platform: uptime
     type: timestamp
@@ -156,7 +156,7 @@ sensor:
     entity_category: diagnostic
   - platform: internal_temperature
     name: "ESP Temperatur"
-    update_interval: 300s
+    update_interval: 1h
     entity_category: diagnostic
 
 time:
