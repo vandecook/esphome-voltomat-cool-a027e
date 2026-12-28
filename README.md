@@ -15,8 +15,8 @@ The unit is sold without Wi-Fi, but the display board has an unpopulated Wi-Fi h
 
 ## Configuration files
 
-- **English:** [`en/voltomat-cooling-mobile-01.yaml`](en/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](en/secrets.example.yaml)
-- **German:** [`de/voltomat-cooling-mobile-01.yaml`](de/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](de/secrets.example.yaml)
+- [`voltomat-cooling-mobile-01.yaml`](voltomat-cooling-mobile-01.yaml): ESPHome configuration. Comments and entity names are in German; rename them as you like.
+- [`secrets.example.yaml`](secrets.example.yaml): template for your `secrets.yaml`
 
 ## ⚠️ Safety
 
@@ -74,7 +74,7 @@ Wiring diagram inside the unit. The Wi-Fi board is drawn with a dashed line, so 
 
 ## Installation
 
-1. Pick a language folder: [`en/`](en) or [`de/`](de). They work the same and differ only in comments and entity names. Copy its `secrets.example.yaml` to `secrets.yaml` and fill it in.
+1. Copy `secrets.example.yaml` to `secrets.yaml` and fill it in.
 2. Flash over USB with the ESP32 disconnected from the unit:
    `esphome run voltomat-cooling-mobile-01.yaml`
 3. Disconnect USB, wire up and insulate the ESP32, close the housing, then plug the unit in.

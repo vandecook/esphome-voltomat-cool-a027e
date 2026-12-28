@@ -15,8 +15,8 @@ Das Gerät wird ohne WLAN verkauft. Die Display-Platine hat aber einen unbestüc
 
 ## Konfigurationsdateien
 
-- **Deutsch:** [`de/voltomat-cooling-mobile-01.yaml`](de/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](de/secrets.example.yaml)
-- **Englisch:** [`en/voltomat-cooling-mobile-01.yaml`](en/voltomat-cooling-mobile-01.yaml) · [`secrets.example.yaml`](en/secrets.example.yaml)
+- [`voltomat-cooling-mobile-01.yaml`](voltomat-cooling-mobile-01.yaml): ESPHome-Konfiguration
+- [`secrets.example.yaml`](secrets.example.yaml): Vorlage für deine `secrets.yaml`
 
 ## ⚠️ Sicherheit
 
@@ -74,7 +74,7 @@ Schaltplan im Gerät. Die WLAN-Platine ist gestrichelt gezeichnet, also optional
 
 ## Installation
 
-1. Sprachordner wählen: [`de/`](de) oder [`en/`](en). Beide funktionieren gleich, nur Kommentare und Entitätsnamen unterscheiden sich. Dort `secrets.example.yaml` als `secrets.yaml` kopieren und ausfüllen.
+1. `secrets.example.yaml` als `secrets.yaml` kopieren und ausfüllen.
 2. Per USB flashen, ohne Verbindung zum Klimagerät:
    `esphome run voltomat-cooling-mobile-01.yaml`
 3. USB abziehen, ESP32 anschließen und isolieren, Gehäuse schließen, dann erst einstecken.
