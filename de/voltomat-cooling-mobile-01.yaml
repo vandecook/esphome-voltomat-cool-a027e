@@ -1,0 +1,225 @@
+# Voltomat Cool A027E-07C3 - Steuerung mit Rueckmeldung (GAITEK-Protokoll)
+#
+# ESP32-C3 Super Mini am WLAN-Anschluss der Display-Platine,
+# dazwischen Pegelwandler 5 V <-> 3,3 V:
+#   Klima -> ESP: GPIO21 (RX)   |   ESP -> Klima: GPIO20 (TX)
+#   Klima +5V -> 5V             |   Klima GND -> GND
+#
+# ACHTUNG: Nie USB anstecken, solange die Klima am Netz haengt.
+esphome:
+  name: voltomat-cooling-mobile-01
+  friendly_name: voltomat_cooling_mobile_01
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO   # zur Fehlersuche auf DEBUG stellen
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  reboot_timeout: 0s   # kein Neustart ohne Verbindung zu Home Assistant
+  encryption:
+    key: !secret api_encryption_key
+
+# Legt diese YAML in der Firmware ab, Secrets nur als !secret-Verweis
+store_yaml:
+  include_secrets: false
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid_IoT
+  password: !secret wifi_password_IoT
+  output_power: 8.5dB   # ESP32-C3 Super Mini: volle Sendeleistung stoert die Anmeldung
+  ap:
+    ssid: voltomat_coolin Fallback Hotspot
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  log: true
+  # auth:
+  #   type: digest
+  #   username: admin
+  #   password: !secret web_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/philippe44/esphome-gaitek
+      ref: 50e29830e14ac759fe92be4b53efdff1c8ad8ef8
+    components: [gaitek]
+
+uart:
+  id: klima_uart
+  rx_pin: GPIO21
+  tx_pin: GPIO20
+  baud_rate: 9600
+  # Liest Sleep und Temperatureinheit mit. dummy_receiver muss false bleiben.
+  debug:
+    direction: RX
+    dummy_receiver: false
+    after:
+      timeout: 50ms
+    sequence:
+      - lambda: |-
+          if (bytes.size() == 24 && bytes[0] == 0x47 && bytes[6] == 0xBD) {
+            id(klima_sleep).publish_state((bytes[8] & 0x04) != 0);
+            id(klima_fahrenheit).publish_state((bytes[7] & 0x10) != 0);
+          }
+
+climate:
+  - platform: gaitek
+    id: klima
+    name: "Klima"
+    uart_id: klima_uart
+    timer:
+      name: "Timer"
+
+switch:
+  - platform: template
+    id: klima_sleep
+    name: "Sleep"
+    icon: mdi:sleep
+    restore_mode: DISABLED
+    turn_on_action:
+      - uart.write:
+          id: klima_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x05, 0x01, 0x00, 0x00, 0x00, 0x05, 0xBC]
+    turn_off_action:
+      - uart.write:
+          id: klima_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x05, 0x00, 0x00, 0x00, 0x00, 0x05, 0xBD]
+  # Nur Anzeige am Geraet. Auf "Ein" zeigt Home Assistant falsche Temperaturen.
+  - platform: template
+    id: klima_fahrenheit
+    name: "Fahrenheit"
+    disabled_by_default: true   # in Home Assistant angelegt, aber deaktiviert
+    icon: mdi:temperature-fahrenheit
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - uart.write:
+          id: klima_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x02, 0x01, 0x00, 0x00, 0x00, 0x02, 0xBC]
+    turn_off_action:
+      - uart.write:
+          id: klima_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x02, 0x00, 0x00, 0x00, 0x00, 0x02, 0xBD]
+  # Lueftergeschwindigkeit: Ein = schnell, Aus = langsam
+  - platform: template
+    name: "Speed Fast"
+    icon: mdi:fan
+    restore_mode: DISABLED
+    lambda: |-
+      if (!id(klima).fan_mode.has_value()) return {};
+      return *id(klima).fan_mode == climate::CLIMATE_FAN_HIGH;
+    turn_on_action:
+      - climate.control:
+          id: klima
+          fan_mode: HIGH
+    turn_off_action:
+      - climate.control:
+          id: klima
+          fan_mode: LOW
+  # Aus = der ESP32 meldet den Verbindungsstand nicht mehr an die WIFI-LED
+  - platform: template
+    id: led_automatik
+    name: "WIFI-LED Automatik"
+    icon: mdi:wifi-sync
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+# Standard-Entitaeten des ESP32 (in Home Assistant unter "Diagnose")
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+sensor:
+  - platform: wifi_signal
+    name: "WLAN Signal"
+    update_interval: 300s
+    entity_category: diagnostic
+  - platform: uptime
+    type: timestamp
+    name: "Letzter Start"
+    entity_category: diagnostic
+  - platform: internal_temperature
+    name: "ESP Temperatur"
+    update_interval: 300s
+    entity_category: diagnostic
+
+time:
+  - platform: homeassistant
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP-Adresse"
+      entity_category: diagnostic
+    ssid:
+      name: "WLAN Name"
+      entity_category: diagnostic
+    mac_address:
+      name: "MAC-Adresse"
+      entity_category: diagnostic
+  - platform: version
+    name: "ESPHome Version"
+    hide_timestamp: true
+    entity_category: diagnostic
+  - platform: template
+    name: "Kompiliert am"
+    icon: mdi:hammer-wrench
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      char buffer[Application::BUILD_TIME_STR_SIZE];
+      App.get_build_time_string(buffer);
+      return std::string(buffer);
+  - platform: debug
+    reset_reason:
+      name: "Grund letzter Neustart"
+      entity_category: diagnostic
+
+debug:
+  update_interval: 60s
+
+button:
+  - platform: restart
+    name: "Neustart"
+    entity_category: config
+  - platform: safe_mode
+    name: "Neustart abgesicherter Modus"
+    entity_category: config
+
+# WIFI-LED am Geraet: Dauerlicht = Home Assistant verbunden,
+# langsames Blinken = nur WLAN, schnelles Blinken = kein WLAN.
+# Wird wiederholt, weil die Komponente selbst regelmaessig "verbunden" sendet.
+interval:
+  - interval: 15s
+    then:
+      - if:
+          condition:
+            switch.is_on: led_automatik
+          then:
+            - uart.write:
+                id: klima_uart
+                data: !lambda |-
+                  uint8_t led = 0x00;
+                  if (api::global_api_server->is_connected()) {
+                    led = 0x01;
+                  } else if (wifi::global_wifi_component->is_connected()) {
+                    led = 0x02;
+                  }
+                  return std::vector<uint8_t>{0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0xFF, led,
+                                              0x00, 0x00, 0x00, 0xFF, static_cast<uint8_t>(0xBD ^ led)};

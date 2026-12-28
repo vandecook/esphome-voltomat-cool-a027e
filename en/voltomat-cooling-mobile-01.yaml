@@ -1,0 +1,225 @@
+# Voltomat Cool A027E-07C3 - control with status feedback (GAITEK protocol)
+#
+# ESP32-C3 Super Mini on the Wi-Fi header (CN2) of the display board,
+# with a 5 V <-> 3.3 V level shifter in between:
+#   AC -> ESP: GPIO21 (RX)      |   ESP -> AC: GPIO20 (TX)
+#   AC +5V -> 5V                |   AC GND -> GND
+#
+# WARNING: never connect USB while the AC is plugged into mains.
+esphome:
+  name: voltomat-cooling-mobile-01
+  friendly_name: voltomat_cooling_mobile_01
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO   # set to DEBUG for troubleshooting
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  reboot_timeout: 0s   # no reboot without a Home Assistant connection
+  encryption:
+    key: !secret api_encryption_key
+
+# Stores this YAML in the firmware, secrets only as !secret references
+store_yaml:
+  include_secrets: false
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid_IoT
+  password: !secret wifi_password_IoT
+  output_power: 8.5dB   # ESP32-C3 Super Mini: full TX power breaks authentication
+  ap:
+    ssid: voltomat_coolin Fallback Hotspot
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  log: true
+  # auth:
+  #   type: digest
+  #   username: admin
+  #   password: !secret web_password
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/philippe44/esphome-gaitek
+      ref: 50e29830e14ac759fe92be4b53efdff1c8ad8ef8
+    components: [gaitek]
+
+uart:
+  id: ac_uart
+  rx_pin: GPIO21
+  tx_pin: GPIO20
+  baud_rate: 9600
+  # Reads sleep and temperature unit. dummy_receiver must stay false.
+  debug:
+    direction: RX
+    dummy_receiver: false
+    after:
+      timeout: 50ms
+    sequence:
+      - lambda: |-
+          if (bytes.size() == 24 && bytes[0] == 0x47 && bytes[6] == 0xBD) {
+            id(ac_sleep).publish_state((bytes[8] & 0x04) != 0);
+            id(ac_fahrenheit).publish_state((bytes[7] & 0x10) != 0);
+          }
+
+climate:
+  - platform: gaitek
+    id: ac
+    name: "Air Conditioner"
+    uart_id: ac_uart
+    timer:
+      name: "Timer"
+
+switch:
+  - platform: template
+    id: ac_sleep
+    name: "Sleep"
+    icon: mdi:sleep
+    restore_mode: DISABLED
+    turn_on_action:
+      - uart.write:
+          id: ac_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x05, 0x01, 0x00, 0x00, 0x00, 0x05, 0xBC]
+    turn_off_action:
+      - uart.write:
+          id: ac_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x05, 0x00, 0x00, 0x00, 0x00, 0x05, 0xBD]
+  # When on, Home Assistant shows wrong temperatures.
+  - platform: template
+    id: ac_fahrenheit
+    name: "Fahrenheit"
+    disabled_by_default: true   # created in Home Assistant, but disabled
+    icon: mdi:temperature-fahrenheit
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - uart.write:
+          id: ac_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x02, 0x01, 0x00, 0x00, 0x00, 0x02, 0xBC]
+    turn_off_action:
+      - uart.write:
+          id: ac_uart
+          data: [0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0x02, 0x00, 0x00, 0x00, 0x00, 0x02, 0xBD]
+  # Fan speed: on = fast, off = slow
+  - platform: template
+    name: "Speed Fast"
+    icon: mdi:fan
+    restore_mode: DISABLED
+    lambda: |-
+      if (!id(ac).fan_mode.has_value()) return {};
+      return *id(ac).fan_mode == climate::CLIMATE_FAN_HIGH;
+    turn_on_action:
+      - climate.control:
+          id: ac
+          fan_mode: HIGH
+    turn_off_action:
+      - climate.control:
+          id: ac
+          fan_mode: LOW
+  # Off = the ESP32 no longer reports the connection state to the WIFI LED
+  - platform: template
+    id: led_auto
+    name: "WIFI LED Auto"
+    icon: mdi:wifi-sync
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+# Standard ESP32 entities ("Diagnostic" in Home Assistant)
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 300s
+    entity_category: diagnostic
+  - platform: uptime
+    type: timestamp
+    name: "Last Boot"
+    entity_category: diagnostic
+  - platform: internal_temperature
+    name: "ESP Temperature"
+    update_interval: 300s
+    entity_category: diagnostic
+
+time:
+  - platform: homeassistant
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+      entity_category: diagnostic
+    ssid:
+      name: "WiFi Name"
+      entity_category: diagnostic
+    mac_address:
+      name: "MAC Address"
+      entity_category: diagnostic
+  - platform: version
+    name: "ESPHome Version"
+    hide_timestamp: true
+    entity_category: diagnostic
+  - platform: template
+    name: "Compiled At"
+    icon: mdi:hammer-wrench
+    entity_category: diagnostic
+    update_interval: 1h
+    lambda: |-
+      char buffer[Application::BUILD_TIME_STR_SIZE];
+      App.get_build_time_string(buffer);
+      return std::string(buffer);
+  - platform: debug
+    reset_reason:
+      name: "Last Reset Reason"
+      entity_category: diagnostic
+
+debug:
+  update_interval: 60s
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: config
+  - platform: safe_mode
+    name: "Restart Safe Mode"
+    entity_category: config
+
+# WIFI LED on the panel: solid = Home Assistant connected,
+# slow blink = Wi-Fi only, fast blink = no Wi-Fi.
+# Repeated because the component itself regularly sends "connected".
+interval:
+  - interval: 15s
+    then:
+      - if:
+          condition:
+            switch.is_on: led_auto
+          then:
+            - uart.write:
+                id: ac_uart
+                data: !lambda |-
+                  uint8_t led = 0x00;
+                  if (api::global_api_server->is_connected()) {
+                    led = 0x01;
+                  } else if (wifi::global_wifi_component->is_connected()) {
+                    led = 0x02;
+                  }
+                  return std::vector<uint8_t>{0x47, 0x41, 0x49, 0x54, 0x45, 0x4B, 0xBD, 0xFF, led,
+                                              0x00, 0x00, 0x00, 0xFF, static_cast<uint8_t>(0xBD ^ led)};
